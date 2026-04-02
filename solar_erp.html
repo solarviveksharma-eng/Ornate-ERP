@@ -1,0 +1,2025 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SolarERP — Solar Structure Manufacturing</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0d12;
+  --surface: #111520;
+  --surface2: #181e2e;
+  --surface3: #1e2638;
+  --border: #2a3348;
+  --accent: #f7c31c;
+  --accent2: #ff6b35;
+  --accent3: #00d4aa;
+  --accent4: #7c6cfc;
+  --text: #e8edf5;
+  --text2: #8a96b0;
+  --text3: #5a647a;
+  --danger: #ff4757;
+  --success: #2ed573;
+  --warn: #ffa502;
+  --mono: 'Space Mono', monospace;
+  --sans: 'Syne', sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── LAYOUT ── */
+.shell { display: flex; min-height: 100vh; }
+
+.sidebar {
+  width: 240px;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  top: 0; left: 0;
+  height: 100vh;
+  z-index: 100;
+  transition: transform .3s;
+}
+
+.logo {
+  padding: 20px 18px 16px;
+  border-bottom: 1px solid var(--border);
+}
+.logo-mark {
+  display: flex; align-items: center; gap: 10px;
+}
+.logo-icon {
+  width: 32px; height: 32px;
+  background: var(--accent);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px;
+}
+.logo-text { font-size: 15px; font-weight: 800; letter-spacing: .5px; }
+.logo-sub { font-size: 9px; font-family: var(--mono); color: var(--text2); letter-spacing: 2px; margin-top: 2px; }
+
+nav { flex: 1; padding: 12px 10px; overflow-y: auto; }
+.nav-section { margin-bottom: 4px; }
+.nav-label { font-size: 9px; font-family: var(--mono); color: var(--text3); letter-spacing: 2px; padding: 8px 8px 4px; }
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 10px; border-radius: 8px;
+  cursor: pointer; font-size: 13px; font-weight: 600;
+  color: var(--text2); transition: all .15s;
+  margin-bottom: 1px;
+}
+.nav-item:hover { background: var(--surface2); color: var(--text); }
+.nav-item.active { background: var(--accent); color: #000; }
+.nav-item .ico { font-size: 14px; width: 18px; text-align: center; }
+
+.sidebar-footer {
+  padding: 12px;
+  border-top: 1px solid var(--border);
+  font-size: 10px; font-family: var(--mono);
+  color: var(--text3);
+}
+.status-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--success); margin-right: 6px; animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+
+.main { margin-left: 240px; flex: 1; display: flex; flex-direction: column; min-height: 100vh; }
+
+.topbar {
+  height: 56px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 24px;
+  position: sticky; top: 0; z-index: 50;
+}
+.topbar-left { display: flex; align-items: center; gap: 12px; }
+.page-title { font-size: 16px; font-weight: 800; }
+.topbar-right { display: flex; align-items: center; gap: 8px; }
+.menu-btn { display: none; background: none; border: none; color: var(--text); font-size: 20px; cursor: pointer; }
+
+.badge {
+  padding: 2px 8px; border-radius: 4px;
+  font-size: 10px; font-family: var(--mono); font-weight: 700;
+}
+.badge-accent { background: var(--accent); color: #000; }
+.badge-success { background: rgba(46,213,115,.15); color: var(--success); }
+.badge-warn { background: rgba(255,165,2,.15); color: var(--warn); }
+.badge-danger { background: rgba(255,71,87,.15); color: var(--danger); }
+
+.content { padding: 24px; flex: 1; }
+
+/* ── CARDS & GRID ── */
+.grid { display: grid; gap: 16px; }
+.grid-2 { grid-template-columns: repeat(2, 1fr); }
+.grid-3 { grid-template-columns: repeat(3, 1fr); }
+.grid-4 { grid-template-columns: repeat(4, 1fr); }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+}
+.card-sm { padding: 14px 16px; }
+.card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+.card-title { font-size: 12px; font-family: var(--mono); color: var(--text2); letter-spacing: 1px; text-transform: uppercase; }
+.card-action { font-size: 11px; color: var(--accent); cursor: pointer; font-weight: 700; }
+.card-action:hover { text-decoration: underline; }
+
+/* ── KPI CARDS ── */
+.kpi-value { font-size: 28px; font-weight: 800; line-height: 1; margin: 6px 0 4px; }
+.kpi-sub { font-size: 11px; font-family: var(--mono); color: var(--text2); }
+.kpi-change { display: inline-flex; align-items: center; gap: 4px; font-size: 10px; font-family: var(--mono); margin-top: 8px; }
+.kpi-up { color: var(--success); }
+.kpi-down { color: var(--danger); }
+.kpi-accent { border-left: 3px solid var(--accent); }
+.kpi-green { border-left: 3px solid var(--accent3); }
+.kpi-purple { border-left: 3px solid var(--accent4); }
+.kpi-orange { border-left: 3px solid var(--accent2); }
+
+/* ── TABLES ── */
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+thead th {
+  padding: 10px 12px; text-align: left;
+  font-family: var(--mono); font-size: 10px; font-weight: 700;
+  color: var(--text3); letter-spacing: 1px; text-transform: uppercase;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+tbody td {
+  padding: 10px 12px;
+  border-bottom: 1px solid rgba(42,51,72,.5);
+  color: var(--text);
+  vertical-align: middle;
+}
+tbody tr:hover { background: var(--surface2); }
+tbody tr:last-child td { border-bottom: none; }
+.td-mono { font-family: var(--mono); font-size: 11px; }
+.td-accent { color: var(--accent); font-weight: 700; }
+.td-green { color: var(--accent3); }
+.td-orange { color: var(--accent2); }
+
+/* ── FORMS ── */
+.form-grid { display: grid; gap: 14px; }
+.form-row { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); }
+.form-group { display: flex; flex-direction: column; gap: 6px; }
+label { font-size: 11px; font-family: var(--mono); color: var(--text2); letter-spacing: .5px; }
+input, select, textarea {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  font-family: var(--sans); font-size: 13px;
+  padding: 9px 12px;
+  outline: none; width: 100%;
+  transition: border-color .15s;
+}
+input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+select option { background: var(--surface2); }
+textarea { resize: vertical; min-height: 80px; }
+input[type=number]::-webkit-inner-spin-button { -webkit-appearance: none; }
+
+/* ── BUTTONS ── */
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 9px 18px; border-radius: 8px; font-size: 13px; font-weight: 700;
+  cursor: pointer; border: none; font-family: var(--sans); transition: all .15s;
+}
+.btn-primary { background: var(--accent); color: #000; }
+.btn-primary:hover { background: #ffe05a; transform: translateY(-1px); }
+.btn-secondary { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+.btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+.btn-danger { background: rgba(255,71,87,.15); color: var(--danger); border: 1px solid rgba(255,71,87,.3); }
+.btn-danger:hover { background: rgba(255,71,87,.25); }
+.btn-sm { padding: 5px 12px; font-size: 11px; }
+.btn-ghost { background: transparent; color: var(--text2); border: 1px solid var(--border); }
+.btn-ghost:hover { color: var(--text); border-color: var(--text2); }
+
+/* ── MODAL ── */
+.modal-overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(10,13,18,.85); backdrop-filter: blur(6px);
+  z-index: 200; align-items: center; justify-content: center;
+  padding: 20px;
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  width: 100%; max-width: 620px;
+  max-height: 90vh; overflow-y: auto;
+}
+.modal-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 20px 24px; border-bottom: 1px solid var(--border);
+}
+.modal-title { font-size: 16px; font-weight: 800; }
+.modal-close { background: none; border: none; color: var(--text2); font-size: 20px; cursor: pointer; }
+.modal-close:hover { color: var(--text); }
+.modal-body { padding: 24px; }
+.modal-footer { padding: 16px 24px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 10px; }
+
+/* ── TABS ── */
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); margin-bottom: 20px; }
+.tab {
+  padding: 10px 16px; font-size: 13px; font-weight: 600;
+  color: var(--text2); cursor: pointer; border-radius: 8px 8px 0 0;
+  border: 1px solid transparent; border-bottom: none; margin-bottom: -1px;
+  transition: all .15s;
+}
+.tab:hover { color: var(--text); }
+.tab.active { color: var(--accent); border-color: var(--border); border-bottom-color: var(--surface); background: var(--surface); }
+
+/* ── PROGRESS BAR ── */
+.progress-bar { height: 6px; background: var(--surface2); border-radius: 3px; overflow: hidden; }
+.progress-fill { height: 100%; border-radius: 3px; transition: width .5s ease; }
+
+/* ── SECTION HEADER ── */
+.section-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+.section-title { font-size: 18px; font-weight: 800; }
+.section-sub { font-size: 12px; font-family: var(--mono); color: var(--text2); margin-top: 2px; }
+
+/* ── CHIPS ── */
+.chip {
+  display: inline-flex; align-items: center;
+  padding: 2px 8px; border-radius: 99px; font-size: 10px; font-weight: 700;
+  font-family: var(--mono);
+}
+.chip-yellow { background: rgba(247,195,28,.15); color: var(--accent); }
+.chip-green { background: rgba(0,212,170,.15); color: var(--accent3); }
+.chip-purple { background: rgba(124,108,252,.15); color: var(--accent4); }
+.chip-orange { background: rgba(255,107,53,.15); color: var(--accent2); }
+.chip-red { background: rgba(255,71,87,.15); color: var(--danger); }
+
+/* ── ALERTS ── */
+.alert {
+  padding: 12px 16px; border-radius: 8px;
+  font-size: 12.5px; display: flex; gap: 10px; align-items: flex-start;
+  margin-bottom: 14px;
+}
+.alert-warn { background: rgba(255,165,2,.1); border: 1px solid rgba(255,165,2,.25); color: var(--warn); }
+.alert-success { background: rgba(46,213,115,.1); border: 1px solid rgba(46,213,115,.25); color: var(--success); }
+
+/* ── CHARTS (CSS) ── */
+.bar-chart { display: flex; align-items: flex-end; gap: 8px; height: 120px; }
+.bar-wrap { display: flex; flex-direction: column; align-items: center; gap: 6px; flex: 1; }
+.bar {
+  width: 100%; border-radius: 4px 4px 0 0;
+  transition: height .6s cubic-bezier(.4,0,.2,1);
+}
+.bar-lbl { font-size: 9px; font-family: var(--mono); color: var(--text3); text-align: center; }
+.bar-val { font-size: 9px; font-family: var(--mono); color: var(--text2); }
+
+/* ── DONUT CHART ── */
+.donut-wrap { position: relative; display: inline-flex; }
+.donut-center {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+}
+.donut-num { font-size: 20px; font-weight: 800; }
+.donut-lbl { font-size: 9px; font-family: var(--mono); color: var(--text2); }
+
+/* ── STAGE TRACKER ── */
+.stage-track { display: flex; align-items: center; gap: 0; overflow-x: auto; }
+.stage-node {
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  flex: 1; min-width: 70px; position: relative;
+}
+.stage-node::before {
+  content: '';
+  position: absolute; top: 12px; left: 50%; right: -50%;
+  height: 2px; background: var(--border);
+}
+.stage-node:last-child::before { display: none; }
+.stage-node.done::before { background: var(--accent3); }
+.stage-circle {
+  width: 24px; height: 24px; border-radius: 50%;
+  border: 2px solid var(--border);
+  background: var(--surface2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px; z-index: 1;
+}
+.stage-node.done .stage-circle { border-color: var(--accent3); background: rgba(0,212,170,.15); color: var(--accent3); }
+.stage-node.active .stage-circle { border-color: var(--accent); background: rgba(247,195,28,.15); color: var(--accent); }
+.stage-name { font-size: 9px; font-family: var(--mono); color: var(--text3); text-align: center; }
+.stage-node.active .stage-name { color: var(--accent); }
+.stage-node.done .stage-name { color: var(--accent3); }
+
+/* ── PAGES ── */
+.page { display: none; }
+.page.active { display: block; }
+
+/* ── TOAST ── */
+.toast-container {
+  position: fixed; bottom: 24px; right: 24px; z-index: 999;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.toast {
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 10px; padding: 12px 16px;
+  font-size: 12.5px; display: flex; align-items: center; gap: 10px;
+  animation: slideIn .25s ease; max-width: 300px;
+  box-shadow: 0 8px 24px rgba(0,0,0,.4);
+}
+.toast-success { border-left: 3px solid var(--success); }
+.toast-warn { border-left: 3px solid var(--warn); }
+@keyframes slideIn { from{transform:translateX(100%);opacity:0} to{transform:translateX(0);opacity:1} }
+
+/* ── STAT ROW ── */
+.stat-row { display: flex; flex-direction: column; gap: 10px; }
+.stat-item { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.stat-label { font-size: 12px; color: var(--text2); flex: 1; }
+.stat-val { font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--text); white-space: nowrap; }
+.stat-bar-wrap { width: 80px; }
+
+/* ── EFFICIENCY RING ── */
+.eff-ring {
+  width: 80px; height: 80px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; font-weight: 800;
+  position: relative;
+}
+
+/* ── MOBILE ── */
+@media (max-width: 768px) {
+  .sidebar { transform: translateX(-100%); }
+  .sidebar.open { transform: translateX(0); }
+  .main { margin-left: 0; }
+  .menu-btn { display: block; }
+  .grid-4 { grid-template-columns: repeat(2, 1fr); }
+  .grid-3 { grid-template-columns: repeat(2, 1fr); }
+  .grid-2 { grid-template-columns: 1fr; }
+  .form-row { grid-template-columns: 1fr; }
+  .topbar { padding: 0 16px; }
+  .content { padding: 16px; }
+}
+@media (max-width: 480px) {
+  .grid-4, .grid-3 { grid-template-columns: 1fr; }
+}
+
+/* ── MISC ── */
+.divider { border: none; border-top: 1px solid var(--border); margin: 16px 0; }
+.text-right { text-align: right; }
+.text-center { text-align: center; }
+.mt-8 { margin-top: 8px; }
+.mt-12 { margin-top: 12px; }
+.mt-16 { margin-top: 16px; }
+.mb-16 { margin-bottom: 16px; }
+.flex { display: flex; }
+.flex-between { display: flex; align-items: center; justify-content: space-between; }
+.flex-center { display: flex; align-items: center; }
+.gap-8 { gap: 8px; }
+.gap-12 { gap: 12px; }
+.gap-16 { gap: 16px; }
+.op60 { opacity: .6; }
+.bold { font-weight: 700; }
+.no-data { text-align: center; padding: 32px; color: var(--text3); font-size: 13px; font-family: var(--mono); }
+</style>
+</head>
+<body>
+
+<div class="shell">
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+  <div class="logo">
+    <div class="logo-mark">
+      <div class="logo-icon">☀️</div>
+      <div>
+        <div class="logo-text">SolarERP</div>
+        <div class="logo-sub">MANUFACTURING OS</div>
+      </div>
+    </div>
+  </div>
+  <nav>
+    <div class="nav-section">
+      <div class="nav-label">Overview</div>
+      <div class="nav-item active" onclick="navigate('dashboard')">
+        <span class="ico">📊</span> Dashboard
+      </div>
+    </div>
+    <div class="nav-section">
+      <div class="nav-label">Masters</div>
+      <div class="nav-item" onclick="navigate('components')">
+        <span class="ico">🔧</span> Components
+      </div>
+      <div class="nav-item" onclick="navigate('rawmaterials')">
+        <span class="ico">🪙</span> Raw Materials
+      </div>
+      <div class="nav-item" onclick="navigate('projects')">
+        <span class="ico">📁</span> Projects
+      </div>
+    </div>
+    <div class="nav-section">
+      <div class="nav-label">Operations</div>
+      <div class="nav-item" onclick="navigate('production')">
+        <span class="ico">🏭</span> Production
+      </div>
+      <div class="nav-item" onclick="navigate('dispatch')">
+        <span class="ico">🚚</span> Dispatch
+      </div>
+    </div>
+    <div class="nav-section">
+      <div class="nav-label">Inventory</div>
+      <div class="nav-item" onclick="navigate('inventory')">
+        <span class="ico">📦</span> Inventory
+      </div>
+      <div class="nav-item" onclick="navigate('reports')">
+        <span class="ico">📋</span> Reports
+      </div>
+    </div>
+  </nav>
+  <div class="sidebar-footer">
+    <span class="status-dot"></span>Live System
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+  <div class="topbar">
+    <div class="topbar-left">
+      <button class="menu-btn" onclick="toggleSidebar()">☰</button>
+      <span class="page-title" id="pageTitle">Dashboard</span>
+      <span class="badge badge-accent" id="pageBadge">LIVE</span>
+    </div>
+    <div class="topbar-right">
+      <button class="btn btn-secondary btn-sm" onclick="exportData()">⬇ Export</button>
+      <button class="btn btn-primary btn-sm" onclick="openQuickEntry()">+ Quick Entry</button>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- ═══ DASHBOARD ═══ -->
+    <div class="page active" id="page-dashboard">
+      <div class="section-head mb-16">
+        <div>
+          <div class="section-title">Factory Overview</div>
+          <div class="section-sub" id="lastUpdated">Last updated: just now</div>
+        </div>
+        <div class="flex gap-8">
+          <button class="btn btn-ghost btn-sm" onclick="refreshDashboard()">↺ Refresh</button>
+        </div>
+      </div>
+
+      <!-- KPIs -->
+      <div class="grid grid-4 mb-16" id="kpiGrid"></div>
+
+      <!-- Row 2 -->
+      <div class="grid grid-2 mb-16">
+        <!-- Stage Chart -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Stage-wise Production (kg)</span>
+            <span class="badge badge-success">Today</span>
+          </div>
+          <div id="stageBarChart" class="bar-chart"></div>
+        </div>
+        <!-- Raw Material Consumption -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Raw Material Stock (kg)</span>
+            <span class="card-action" onclick="navigate('rawmaterials')">Manage →</span>
+          </div>
+          <div id="rmStockBars" class="stat-row"></div>
+        </div>
+      </div>
+
+      <!-- Row 3 -->
+      <div class="grid grid-3 mb-16">
+        <!-- Component stock -->
+        <div class="card" style="grid-column: span 2">
+          <div class="card-header">
+            <span class="card-title">Component Stock Levels</span>
+            <span class="card-action" onclick="navigate('inventory')">Full View →</span>
+          </div>
+          <div class="table-wrap">
+            <table id="dashCompTable">
+              <thead><tr>
+                <th>Component</th><th>Thick.</th><th>Stock (Nos)</th><th>Stock (kg)</th><th>Status</th>
+              </tr></thead>
+              <tbody id="dashCompBody"></tbody>
+            </table>
+          </div>
+        </div>
+        <!-- Efficiency -->
+        <div class="card">
+          <div class="card-header"><span class="card-title">Efficiency</span></div>
+          <div id="effDisplay"></div>
+          <hr class="divider">
+          <div id="rejectionStats" class="stat-row"></div>
+        </div>
+      </div>
+
+      <!-- Recent Production -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Recent Production Entries</span>
+          <span class="card-action" onclick="navigate('production')">All Entries →</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr>
+              <th>Date</th><th>Project</th><th>Component</th><th>Stage</th>
+              <th>Input</th><th>Good Qty</th><th>Weight (kg)</th><th>RM Used (kg)</th>
+            </tr></thead>
+            <tbody id="recentProdBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ COMPONENTS ═══ -->
+    <div class="page" id="page-components">
+      <div class="section-head mb-16">
+        <div>
+          <div class="section-title">Component Master</div>
+          <div class="section-sub">Define components with thickness, unit and weight</div>
+        </div>
+        <button class="btn btn-primary" onclick="openModal('compModal')">+ Add Component</button>
+      </div>
+
+      <div class="tabs">
+        <div class="tab active" onclick="filterComponents('all',this)">All</div>
+        <div class="tab" onclick="filterComponents('0.8',this)">0.8 mm</div>
+        <div class="tab" onclick="filterComponents('0.9',this)">0.9 mm</div>
+        <div class="tab" onclick="filterComponents('3',this)">3 mm</div>
+      </div>
+
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead><tr>
+              <th>Component Name</th><th>Thickness</th><th>Unit</th>
+              <th>Variable Size</th><th>Wt/Unit (kg)</th><th>Raw Material</th><th>Actions</th>
+            </tr></thead>
+            <tbody id="compTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ RAW MATERIALS ═══ -->
+    <div class="page" id="page-rawmaterials">
+      <div class="section-head mb-16">
+        <div>
+          <div class="section-title">Raw Material Master</div>
+          <div class="section-sub">Coil inventory tracked by thickness × slit size</div>
+        </div>
+        <div class="flex gap-8">
+          <button class="btn btn-secondary" onclick="openModal('rmReceiveModal')">+ Receive Stock</button>
+          <button class="btn btn-primary" onclick="openModal('rmModal')">+ Add Raw Material</button>
+        </div>
+      </div>
+
+      <div class="grid grid-3 mb-16" id="rmKPIGrid"></div>
+
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead><tr>
+              <th>RM Code</th><th>Thickness</th><th>Slit (mm)</th><th>Used For</th>
+              <th>Opening (kg)</th><th>Received (kg)</th><th>Consumed (kg)</th><th>Balance (kg)</th><th>Actions</th>
+            </tr></thead>
+            <tbody id="rmTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ PROJECTS ═══ -->
+    <div class="page" id="page-projects">
+      <div class="section-head mb-16">
+        <div>
+          <div class="section-title">Project Tracking</div>
+          <div class="section-sub">Link production & material to projects</div>
+        </div>
+        <button class="btn btn-primary" onclick="openModal('projectModal')">+ New Project</button>
+      </div>
+      <div class="grid grid-3 mb-16" id="projectCards"></div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">Project-wise Material & Production</span></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr>
+              <th>Project</th><th>Status</th><th>Productions</th>
+              <th>Components Out (kg)</th><th>RM Consumed (kg)</th><th>Efficiency %</th>
+            </tr></thead>
+            <tbody id="projectTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ PRODUCTION ═══ -->
+    <div class="page" id="page-production">
+      <div class="section-head mb-16">
+        <div>
+          <div class="section-title">Production Entry</div>
+          <div class="section-sub">Enter production data — weight auto-calculated</div>
+        </div>
+        <button class="btn btn-primary" onclick="openModal('prodModal')">+ New Entry</button>
+      </div>
+
+      <!-- Stage Progress -->
+      <div class="card mb-16">
+        <div class="card-header"><span class="card-title">Production Stages</span></div>
+        <div class="stage-track" id="stagePipeline"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Production Log</span>
+          <div class="flex gap-8">
+            <select id="filterProject" style="padding:5px 10px;font-size:12px;border-radius:6px" onchange="renderProductionTable()">
+              <option value="">All Projects</option>
+            </select>
+            <select id="filterStage" style="padding:5px 10px;font-size:12px;border-radius:6px" onchange="renderProductionTable()">
+              <option value="">All Stages</option>
+              <option>Cutting</option><option>Punching</option>
+              <option>Galvanizing</option><option>Assembly</option><option>Dispatch</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr>
+              <th>Date</th><th>Project</th><th>Component</th><th>RM Linked</th><th>Stage</th>
+              <th>Input</th><th>Output</th><th>Rejection</th><th>Good Qty</th>
+              <th>Wt Out (kg)</th><th>RM Used (kg)</th>
+            </tr></thead>
+            <tbody id="prodTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ DISPATCH ═══ -->
+    <div class="page" id="page-dispatch">
+      <div class="section-head mb-16">
+        <div>
+          <div class="section-title">Dispatch</div>
+          <div class="section-sub">Dispatch reduces component inventory (Nos + kg)</div>
+        </div>
+        <button class="btn btn-primary" onclick="openModal('dispatchModal')">+ Create Dispatch</button>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead><tr>
+              <th>Date</th><th>Project</th><th>Component</th><th>Qty (Nos)</th>
+              <th>Weight (kg)</th><th>Destination</th><th>Status</th>
+            </tr></thead>
+            <tbody id="dispatchTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ INVENTORY ═══ -->
+    <div class="page" id="page-inventory">
+      <div class="section-head mb-16">
+        <div>
+          <div class="section-title">Live Inventory</div>
+          <div class="section-sub">Real-time component & raw material stock</div>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <div class="tab active" onclick="switchInvTab('comp',this)">Component Stock</div>
+        <div class="tab" onclick="switchInvTab('rm',this)">Raw Material Stock</div>
+      </div>
+
+      <div id="invCompPanel">
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead><tr>
+                <th>Component</th><th>Thickness</th><th>Produced (Nos)</th><th>Dispatched (Nos)</th>
+                <th>Balance (Nos)</th><th>Balance (kg)</th><th>Status</th>
+              </tr></thead>
+              <tbody id="invCompBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div id="invRmPanel" style="display:none">
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead><tr>
+                <th>Raw Material</th><th>Slit (mm)</th><th>Thick.</th>
+                <th>Opening (kg)</th><th>Received (kg)</th><th>Consumed (kg)</th><th>Balance (kg)</th><th>Status</th>
+              </tr></thead>
+              <tbody id="invRmBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ REPORTS ═══ -->
+    <div class="page" id="page-reports">
+      <div class="section-head mb-16">
+        <div>
+          <div class="section-title">Reports & Analytics</div>
+          <div class="section-sub">Detailed production & consumption insights</div>
+        </div>
+        <button class="btn btn-secondary" onclick="exportCSV()">⬇ Export CSV</button>
+      </div>
+      <div class="grid grid-2">
+        <div class="card">
+          <div class="card-header"><span class="card-title">Component-wise Production (kg)</span></div>
+          <div id="reportCompChart" class="stat-row"></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">Stage Efficiency</span></div>
+          <div id="reportStageEff" class="stat-row"></div>
+        </div>
+        <div class="card" style="grid-column:span 2">
+          <div class="card-header"><span class="card-title">Material Consumption by Raw Material</span></div>
+          <div id="reportRMConsumption" class="bar-chart" style="height:140px"></div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</main>
+</div>
+
+<!-- ═══ MODALS ═══ -->
+
+<!-- Component Modal -->
+<div class="modal-overlay" id="compModal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="compModalTitle">Add Component</span>
+      <button class="modal-close" onclick="closeModal('compModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Component Name *</label>
+            <input id="cName" placeholder="e.g. Walkway 11XX">
+          </div>
+          <div class="form-group">
+            <label>Thickness (mm) *</label>
+            <select id="cThick" onchange="updateRMOptions()">
+              <option value="0.8">0.8 mm</option>
+              <option value="0.9">0.9 mm</option>
+              <option value="3">3 mm</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Unit *</label>
+            <select id="cUnit">
+              <option>Nos</option>
+              <option>Length (m)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Variable Size</label>
+            <select id="cVarSize">
+              <option value="No">No</option>
+              <option value="Yes">Yes</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Linked Raw Material *</label>
+            <select id="cRM"></select>
+          </div>
+          <div class="form-group">
+            <label>Weight Input Method</label>
+            <select id="cWtMethod" onchange="toggleWtFields()">
+              <option value="auto">Auto (formula)</option>
+              <option value="per_unit">Manual – per unit (kg)</option>
+              <option value="per_meter">Manual – per meter (kg/m)</option>
+            </select>
+          </div>
+        </div>
+        <div id="autoWtFields" class="form-row">
+          <div class="form-group">
+            <label>Width (mm)</label>
+            <input id="cWidth" type="number" placeholder="e.g. 135">
+          </div>
+          <div class="form-group">
+            <label>Length/Height (mm)</label>
+            <input id="cLength" type="number" placeholder="e.g. 2000">
+          </div>
+        </div>
+        <div id="manualWtFields" style="display:none" class="form-row">
+          <div class="form-group">
+            <label>Weight per Unit / Meter (kg)</label>
+            <input id="cWtManual" type="number" step="0.001" placeholder="0.000">
+          </div>
+        </div>
+        <div class="card card-sm" style="background:var(--surface2)">
+          <div class="flex-between">
+            <span style="font-size:11px;font-family:var(--mono);color:var(--text2)">Calculated Weight/Unit:</span>
+            <span id="cWtPreview" style="font-family:var(--mono);font-weight:700;color:var(--accent)">—</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('compModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveComponent()">Save Component</button>
+    </div>
+  </div>
+</div>
+
+<!-- Raw Material Modal -->
+<div class="modal-overlay" id="rmModal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">Add Raw Material</span>
+      <button class="modal-close" onclick="closeModal('rmModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Thickness (mm) *</label>
+            <select id="rmThick">
+              <option value="0.8">0.8 mm</option>
+              <option value="0.9">0.9 mm</option>
+              <option value="3">3 mm</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Slit Size (mm) *</label>
+            <input id="rmSlit" type="number" placeholder="e.g. 135">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Used For (components, comma-separated)</label>
+          <input id="rmUsedFor" placeholder="G-Channel, U-Channel, Stiffener">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Opening Stock (kg)</label>
+            <input id="rmOpening" type="number" step="0.01" value="0">
+          </div>
+          <div class="form-group">
+            <label>Coil Weight (kg)</label>
+            <input id="rmCoilWt" type="number" step="0.01" placeholder="e.g. 1500">
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('rmModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveRM()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- RM Receive Modal -->
+<div class="modal-overlay" id="rmReceiveModal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">Receive Raw Material Stock</span>
+      <button class="modal-close" onclick="closeModal('rmReceiveModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Raw Material *</label>
+          <select id="rcvRM"></select>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Quantity Received (kg) *</label>
+            <input id="rcvQty" type="number" step="0.01" placeholder="0.00">
+          </div>
+          <div class="form-group">
+            <label>Date</label>
+            <input id="rcvDate" type="date">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Reference / Note</label>
+          <input id="rcvNote" placeholder="Invoice no. / supplier name">
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('rmReceiveModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="receiveRM()">Confirm Receipt</button>
+    </div>
+  </div>
+</div>
+
+<!-- Project Modal -->
+<div class="modal-overlay" id="projectModal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">New Project</span>
+      <button class="modal-close" onclick="closeModal('projectModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Project Name *</label>
+            <input id="projName" placeholder="e.g. Solar Farm Alpha">
+          </div>
+          <div class="form-group">
+            <label>Client</label>
+            <input id="projClient" placeholder="Client name">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Start Date</label>
+            <input id="projStart" type="date">
+          </div>
+          <div class="form-group">
+            <label>Status</label>
+            <select id="projStatus">
+              <option>Active</option>
+              <option>On Hold</option>
+              <option>Completed</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('projectModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveProject()">Create Project</button>
+    </div>
+  </div>
+</div>
+
+<!-- Production Modal -->
+<div class="modal-overlay" id="prodModal">
+  <div class="modal" style="max-width:700px">
+    <div class="modal-header">
+      <span class="modal-title">New Production Entry</span>
+      <button class="modal-close" onclick="closeModal('prodModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="alert alert-warn">⚠ Weight & RM consumption are auto-calculated based on component master data.</div>
+      <div class="form-grid">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Date *</label>
+            <input id="pDate" type="date">
+          </div>
+          <div class="form-group">
+            <label>Project *</label>
+            <select id="pProject"></select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Component *</label>
+            <select id="pComp" onchange="onProdCompChange()"></select>
+          </div>
+          <div class="form-group">
+            <label>Stage *</label>
+            <select id="pStage">
+              <option>Cutting</option><option>Punching</option>
+              <option>Galvanizing</option><option>Assembly</option><option>Dispatch</option>
+            </select>
+          </div>
+        </div>
+        <!-- Auto-filled RM -->
+        <div class="card card-sm" style="background:var(--surface2)">
+          <div class="form-row" style="align-items:center">
+            <div>
+              <div style="font-size:10px;font-family:var(--mono);color:var(--text2)">AUTO-LINKED RAW MATERIAL</div>
+              <div id="pRMDisplay" style="font-weight:700;margin-top:4px">—</div>
+            </div>
+            <div>
+              <div style="font-size:10px;font-family:var(--mono);color:var(--text2)">AVAILABLE STOCK</div>
+              <div id="pRMStock" style="font-weight:700;color:var(--accent3);margin-top:4px">—</div>
+            </div>
+            <div>
+              <div style="font-size:10px;font-family:var(--mono);color:var(--text2)">WEIGHT/UNIT</div>
+              <div id="pWtUnit" style="font-weight:700;color:var(--accent);margin-top:4px">—</div>
+            </div>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Input Quantity *</label>
+            <input id="pInputQty" type="number" placeholder="0" oninput="calcProdAuto()">
+          </div>
+          <div class="form-group">
+            <label id="pInputUnitLbl">Unit</label>
+            <input id="pUnitDisplay" readonly style="background:var(--surface3)">
+          </div>
+          <div class="form-group" id="varSizeGroup" style="display:none">
+            <label>Length per piece (m)</label>
+            <input id="pPieceLen" type="number" step="0.01" placeholder="0.00" oninput="calcProdAuto()">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Rejection</label>
+            <input id="pReject" type="number" placeholder="0" value="0" oninput="calcProdAuto()">
+          </div>
+          <div class="form-group">
+            <label>Good Qty (Auto)</label>
+            <input id="pGoodQty" readonly style="background:var(--surface3)">
+          </div>
+        </div>
+        <!-- Auto results -->
+        <div class="grid grid-3" style="gap:12px">
+          <div class="card card-sm" style="text-align:center">
+            <div style="font-size:10px;font-family:var(--mono);color:var(--text2)">WEIGHT OUT</div>
+            <div id="pWtOut" style="font-size:20px;font-weight:800;color:var(--accent);margin-top:4px">0.00 kg</div>
+          </div>
+          <div class="card card-sm" style="text-align:center">
+            <div style="font-size:10px;font-family:var(--mono);color:var(--text2)">RM CONSUMED</div>
+            <div id="pRMConsumed" style="font-size:20px;font-weight:800;color:var(--accent2);margin-top:4px">0.00 kg</div>
+          </div>
+          <div class="card card-sm" style="text-align:center">
+            <div style="font-size:10px;font-family:var(--mono);color:var(--text2)">EFFICIENCY</div>
+            <div id="pEff" style="font-size:20px;font-weight:800;color:var(--accent3);margin-top:4px">—%</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('prodModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveProduction()">Save & Update Stock</button>
+    </div>
+  </div>
+</div>
+
+<!-- Dispatch Modal -->
+<div class="modal-overlay" id="dispatchModal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">Create Dispatch</span>
+      <button class="modal-close" onclick="closeModal('dispatchModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Date *</label>
+            <input id="dDate" type="date">
+          </div>
+          <div class="form-group">
+            <label>Project *</label>
+            <select id="dProject"></select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Component *</label>
+            <select id="dComp" onchange="onDispatchCompChange()"></select>
+          </div>
+          <div class="form-group">
+            <label>Available Stock</label>
+            <input id="dStock" readonly style="background:var(--surface3)">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Quantity (Nos) *</label>
+            <input id="dQty" type="number" placeholder="0" oninput="calcDispatch()">
+          </div>
+          <div class="form-group">
+            <label>Weight (kg) – Auto</label>
+            <input id="dWt" readonly style="background:var(--surface3)">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Destination</label>
+          <input id="dDest" placeholder="Site / Client name">
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('dispatchModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveDispatch()">Confirm Dispatch</button>
+    </div>
+  </div>
+</div>
+
+<!-- Quick Entry Modal -->
+<div class="modal-overlay" id="quickModal">
+  <div class="modal" style="max-width:360px">
+    <div class="modal-header">
+      <span class="modal-title">Quick Entry</span>
+      <button class="modal-close" onclick="closeModal('quickModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>What to add?</label>
+          <div class="grid" style="grid-template-columns:1fr 1fr;gap:10px;margin-top:6px">
+            <button class="btn btn-secondary" onclick="closeModal('quickModal');openModal('prodModal')">🏭 Production</button>
+            <button class="btn btn-secondary" onclick="closeModal('quickModal');openModal('dispatchModal')">🚚 Dispatch</button>
+            <button class="btn btn-secondary" onclick="closeModal('quickModal');openModal('rmReceiveModal')">📦 Receive RM</button>
+            <button class="btn btn-secondary" onclick="closeModal('quickModal');navigate('projects');openModal('projectModal')">📁 Project</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+// ════════════════════════════════════════════════
+// DATA STORE
+// ════════════════════════════════════════════════
+const DENSITY = 7850; // kg/m³
+
+const DB = {
+  components: [
+    { id: 'c1', name: 'Walkway 11XX', thick: '0.8', unit: 'Nos', varSize: 'No', rmId: 'rm4', wtMethod: 'per_unit', wtPerUnit: 3.12, width: 596, length: 840 },
+    { id: 'c2', name: 'Walkway 22XX', thick: '0.8', unit: 'Nos', varSize: 'No', rmId: 'rm4', wtMethod: 'per_unit', wtPerUnit: 4.25, width: 596, length: 1140 },
+    { id: 'c3', name: 'Walkway 460', thick: '0.8', unit: 'Nos', varSize: 'No', rmId: 'rm4', wtMethod: 'per_unit', wtPerUnit: 2.18, width: 596, length: 580 },
+    { id: 'c4', name: 'G-Channel 10XX', thick: '0.8', unit: 'Length (m)', varSize: 'Yes', rmId: 'rm1', wtMethod: 'per_meter', wtPerUnit: 0.845 },
+    { id: 'c5', name: 'U-Channel 10XX', thick: '0.8', unit: 'Length (m)', varSize: 'Yes', rmId: 'rm1', wtMethod: 'per_meter', wtPerUnit: 0.848 },
+    { id: 'c6', name: 'Gable Box', thick: '0.8', unit: 'Nos', varSize: 'No', rmId: 'rm2', wtMethod: 'per_unit', wtPerUnit: 1.84 },
+    { id: 'c7', name: 'Gable Box Connector', thick: '0.8', unit: 'Nos', varSize: 'No', rmId: 'rm2', wtMethod: 'per_unit', wtPerUnit: 0.92 },
+    { id: 'c8', name: 'Cover Plate', thick: '0.8', unit: 'Nos', varSize: 'No', rmId: 'rm3', wtMethod: 'per_unit', wtPerUnit: 0.34 },
+    { id: 'c9', name: 'M-Purlin', thick: '0.9', unit: 'Length (m)', varSize: 'Yes', rmId: 'rm6', wtMethod: 'per_meter', wtPerUnit: 2.87 },
+    { id: 'c10', name: 'Bridge Clamp', thick: '3', unit: 'Nos', varSize: 'No', rmId: 'rm5', wtMethod: 'per_unit', wtPerUnit: 1.41 },
+  ],
+  rawMaterials: [
+    { id: 'rm1', thick: '0.8', slit: 135, usedFor: 'G-Channel, U-Channel, Stiffener', opening: 5000, received: 3000, consumed: 2340 },
+    { id: 'rm2', thick: '0.8', slit: 184, usedFor: 'Gable Box, Gable Box Connector', opening: 4000, received: 2000, consumed: 1850 },
+    { id: 'rm3', thick: '0.8', slit: 55, usedFor: 'Cover Plate', opening: 1500, received: 500, consumed: 420 },
+    { id: 'rm4', thick: '0.8', slit: 596, usedFor: 'Walkways', opening: 8000, received: 4000, consumed: 3680 },
+    { id: 'rm5', thick: '3', slit: 240, usedFor: 'Bridge Clamp', opening: 3000, received: 1500, consumed: 980 },
+    { id: 'rm6', thick: '0.9', slit: 406, usedFor: 'M-Purlin', opening: 6000, received: 3500, consumed: 3120 },
+  ],
+  projects: [
+    { id: 'p1', name: 'Solar Farm Alpha', client: 'GreenTech Ltd', start: '2025-01-15', status: 'Active' },
+    { id: 'p2', name: 'Rooftop B2B-22', client: 'Suryashakti Corp', start: '2025-02-01', status: 'Active' },
+    { id: 'p3', name: 'Industrial MW Block', client: 'PowerGen India', start: '2024-12-01', status: 'Completed' },
+  ],
+  production: [
+    { id: 'pr1', date: '2025-03-28', projectId: 'p1', compId: 'c4', stage: 'Cutting', inputQty: 100, pieceLen: 6, rejection: 2, goodQty: 98, wtOut: 497.06, rmConsumed: 507.0 },
+    { id: 'pr2', date: '2025-03-28', projectId: 'p1', compId: 'c1', stage: 'Assembly', inputQty: 200, pieceLen: null, rejection: 5, goodQty: 195, wtOut: 624.0, rmConsumed: 632.4 },
+    { id: 'pr3', date: '2025-03-29', projectId: 'p2', compId: 'c9', stage: 'Cutting', inputQty: 80, pieceLen: 4, rejection: 1, goodQty: 79, wtOut: 907.36, rmConsumed: 918.56 },
+    { id: 'pr4', date: '2025-03-29', projectId: 'p2', compId: 'c10', stage: 'Punching', inputQty: 150, pieceLen: null, rejection: 3, goodQty: 147, wtOut: 207.27, rmConsumed: 211.5 },
+    { id: 'pr5', date: '2025-03-30', projectId: 'p1', compId: 'c6', stage: 'Galvanizing', inputQty: 60, pieceLen: null, rejection: 0, goodQty: 60, wtOut: 110.4, rmConsumed: 110.4 },
+    { id: 'pr6', date: '2025-03-30', projectId: 'p3', compId: 'c5', stage: 'Assembly', inputQty: 50, pieceLen: 3, rejection: 0, goodQty: 50, wtOut: 127.2, rmConsumed: 127.2 },
+  ],
+  dispatches: [
+    { id: 'd1', date: '2025-03-29', projectId: 'p1', compId: 'c1', qty: 100, weight: 312.0, dest: 'Solar Farm Alpha - Site A', status: 'Dispatched' },
+    { id: 'd2', date: '2025-03-30', projectId: 'p2', compId: 'c10', qty: 50, weight: 70.5, dest: 'Rooftop B2B Site', status: 'In Transit' },
+  ]
+};
+
+// ════════════════════════════════════════════════
+// UTILS
+// ════════════════════════════════════════════════
+function calcAutoWeight(thick, width, length) {
+  // (thickness mm × width mm × length mm × density) / 1e9 → kg
+  return (parseFloat(thick) * width * length * DENSITY) / 1e9;
+}
+function getComp(id) { return DB.components.find(c => c.id === id); }
+function getRM(id) { return DB.rawMaterials.find(r => r.id === id); }
+function getProj(id) { return DB.projects.find(p => p.id === id); }
+
+function rmBalance(rm) {
+  return (rm.opening || 0) + (rm.received || 0) - (rm.consumed || 0);
+}
+
+function compBalance(compId) {
+  const prod = DB.production.filter(p => p.compId === compId);
+  const totalProd = prod.reduce((s, p) => s + (p.goodQty || 0), 0);
+  const totalDisp = DB.dispatches.filter(d => d.compId === compId).reduce((s, d) => s + (d.qty || 0), 0);
+  return { prodNos: totalProd, dispNos: totalDisp, balNos: totalProd - totalDisp };
+}
+
+function compWeightBalance(compId) {
+  const c = getComp(compId);
+  const bal = compBalance(compId);
+  return bal.balNos * (c ? c.wtPerUnit : 0);
+}
+
+function uid() { return 'x' + Math.random().toString(36).substr(2, 9); }
+
+function fmt(n, dec=2) {
+  if (n === null || n === undefined || isNaN(n)) return '—';
+  return parseFloat(n).toLocaleString('en-IN', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+}
+
+function today() {
+  return new Date().toISOString().split('T')[0];
+}
+
+// ════════════════════════════════════════════════
+// NAVIGATION
+// ════════════════════════════════════════════════
+const PAGE_TITLES = {
+  dashboard: 'Dashboard',
+  components: 'Component Master',
+  rawmaterials: 'Raw Material Master',
+  projects: 'Projects',
+  production: 'Production',
+  dispatch: 'Dispatch',
+  inventory: 'Inventory',
+  reports: 'Reports'
+};
+
+function navigate(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => {
+    if (n.textContent.trim().toLowerCase().includes(PAGE_TITLES[page]?.split(' ')[0]?.toLowerCase())) {
+      n.classList.add('active');
+    }
+  });
+  document.getElementById('pageTitle').textContent = PAGE_TITLES[page] || page;
+
+  // Close sidebar on mobile
+  if (window.innerWidth < 768) document.getElementById('sidebar').classList.remove('open');
+
+  // Render page
+  const renders = {
+    dashboard: renderDashboard,
+    components: renderComponents,
+    rawmaterials: renderRawMaterials,
+    projects: renderProjects,
+    production: renderProduction,
+    dispatch: renderDispatch,
+    inventory: renderInventory,
+    reports: renderReports
+  };
+  if (renders[page]) renders[page]();
+}
+
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+}
+
+// ════════════════════════════════════════════════
+// MODAL MANAGEMENT
+// ════════════════════════════════════════════════
+function openModal(id) {
+  document.getElementById(id).classList.add('open');
+  // Pre-fill selects
+  if (id === 'prodModal') populateProdModal();
+  if (id === 'dispatchModal') populateDispatchModal();
+  if (id === 'rmReceiveModal') populateRcvModal();
+  if (id === 'compModal') updateRMOptions();
+  if (id === 'prodModal') document.getElementById('pDate').value = today();
+  if (id === 'dispatchModal') document.getElementById('dDate').value = today();
+  if (id === 'rmReceiveModal') document.getElementById('rcvDate').value = today();
+}
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function openQuickEntry() { openModal('quickModal'); }
+
+// ════════════════════════════════════════════════
+// TOAST
+// ════════════════════════════════════════════════
+function toast(msg, type='success') {
+  const t = document.createElement('div');
+  t.className = `toast toast-${type}`;
+  t.innerHTML = `<span>${type === 'success' ? '✅' : '⚠️'}</span><span>${msg}</span>`;
+  document.getElementById('toastContainer').appendChild(t);
+  setTimeout(() => t.remove(), 3500);
+}
+
+// ════════════════════════════════════════════════
+// DASHBOARD
+// ════════════════════════════════════════════════
+function renderDashboard() {
+  // KPIs
+  const totalRMStock = DB.rawMaterials.reduce((s, r) => s + rmBalance(r), 0);
+  const totalProdKg = DB.production.reduce((s, p) => s + (p.wtOut || 0), 0);
+  const totalCompNos = DB.components.reduce((s, c) => s + compBalance(c.id).balNos, 0);
+  const totalCompKg = DB.components.reduce((s, c) => s + compWeightBalance(c.id), 0);
+  const totalInput = DB.production.reduce((s, p) => s + (p.inputQty || 0), 0);
+  const totalGood = DB.production.reduce((s, p) => s + (p.goodQty || 0), 0);
+  const eff = totalInput > 0 ? ((totalGood / totalInput) * 100) : 0;
+  const totalRMUsed = DB.production.reduce((s, p) => s + (p.rmConsumed || 0), 0);
+
+  const kpis = [
+    { label: 'Raw Material Stock', val: fmt(totalRMStock), sub: 'kg total available', cls: 'kpi-accent', icon: '🪙', change: '+12% this week', up: true },
+    { label: 'Component Stock', val: fmt(totalCompNos, 0), sub: `${fmt(totalCompKg)} kg`, cls: 'kpi-green', icon: '📦', change: '+34 Nos today', up: true },
+    { label: 'Total Production', val: fmt(totalProdKg), sub: 'kg produced (all time)', cls: 'kpi-purple', icon: '🏭', change: `${DB.production.length} entries`, up: true },
+    { label: 'Overall Efficiency', val: fmt(eff, 1) + '%', sub: 'Good / Input ratio', cls: 'kpi-orange', icon: '⚡', change: totalInput - totalGood + ' units rejected', up: eff > 95 },
+  ];
+  document.getElementById('kpiGrid').innerHTML = kpis.map(k => `
+    <div class="card card-sm ${k.cls}">
+      <div class="card-title">${k.icon} ${k.label}</div>
+      <div class="kpi-value">${k.val}</div>
+      <div class="kpi-sub">${k.sub}</div>
+      <div class="kpi-change ${k.up ? 'kpi-up' : 'kpi-down'}">${k.up ? '▲' : '▼'} ${k.change}</div>
+    </div>`).join('');
+
+  // Stage bar chart
+  const stages = ['Cutting', 'Punching', 'Galvanizing', 'Assembly', 'Dispatch'];
+  const stageKg = stages.map(s => DB.production.filter(p => p.stage === s).reduce((a, p) => a + p.wtOut, 0));
+  const maxKg = Math.max(...stageKg, 1);
+  const colors = ['#f7c31c', '#ff6b35', '#00d4aa', '#7c6cfc', '#ff4757'];
+  document.getElementById('stageBarChart').innerHTML = stages.map((s, i) => `
+    <div class="bar-wrap">
+      <div class="bar-val">${fmt(stageKg[i], 0)}</div>
+      <div class="bar" style="height:${Math.max(8, (stageKg[i]/maxKg)*90)}px;background:${colors[i]}"></div>
+      <div class="bar-lbl">${s}</div>
+    </div>`).join('');
+
+  // RM stock bars
+  document.getElementById('rmStockBars').innerHTML = DB.rawMaterials.map(r => {
+    const bal = rmBalance(r);
+    const pct = Math.min(100, (bal / (r.opening + r.received)) * 100);
+    const color = pct > 50 ? 'var(--accent3)' : pct > 20 ? 'var(--warn)' : 'var(--danger)';
+    return `<div class="stat-item">
+      <div class="stat-label">${r.thick}mm / ${r.slit}mm slit</div>
+      <div class="stat-bar-wrap"><div class="progress-bar"><div class="progress-fill" style="width:${pct}%;background:${color}"></div></div></div>
+      <div class="stat-val">${fmt(bal, 0)} kg</div>
+    </div>`;
+  }).join('');
+
+  // Component table
+  document.getElementById('dashCompBody').innerHTML = DB.components.slice(0, 8).map(c => {
+    const bal = compBalance(c.id);
+    const wt = compWeightBalance(c.id);
+    const status = bal.balNos > 20 ? '<span class="chip chip-green">OK</span>' :
+                   bal.balNos > 0 ? '<span class="chip chip-yellow">LOW</span>' :
+                   '<span class="chip chip-red">EMPTY</span>';
+    return `<tr>
+      <td class="bold">${c.name}</td>
+      <td class="td-mono">${c.thick} mm</td>
+      <td class="td-accent">${bal.balNos}</td>
+      <td class="td-mono">${fmt(wt)}</td>
+      <td>${status}</td>
+    </tr>`;
+  }).join('');
+
+  // Efficiency ring
+  document.getElementById('effDisplay').innerHTML = `
+    <div style="display:flex;align-items:center;gap:16px;justify-content:center;padding:12px 0">
+      <div class="eff-ring" style="background:conic-gradient(var(--accent3) ${eff*3.6}deg, var(--surface2) 0deg)">
+        <div style="width:56px;height:56px;border-radius:50%;background:var(--surface);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800">${fmt(eff,1)}%</div>
+      </div>
+      <div>
+        <div style="font-size:11px;font-family:var(--mono);color:var(--text2)">YIELD RATE</div>
+        <div style="font-size:22px;font-weight:800;color:var(--accent3)">${fmt(eff,1)}%</div>
+      </div>
+    </div>`;
+  document.getElementById('rejectionStats').innerHTML = `
+    <div class="stat-item"><div class="stat-label">Total Input</div><div class="stat-val">${fmt(totalInput,0)} units</div></div>
+    <div class="stat-item"><div class="stat-label">Good Output</div><div class="stat-val td-green">${fmt(totalGood,0)} units</div></div>
+    <div class="stat-item"><div class="stat-label">Rejections</div><div class="stat-val" style="color:var(--danger)">${totalInput - totalGood} units</div></div>
+    <div class="stat-item"><div class="stat-label">RM Used</div><div class="stat-val">${fmt(totalRMUsed)} kg</div></div>`;
+
+  // Recent production
+  document.getElementById('recentProdBody').innerHTML = DB.production.slice().reverse().slice(0, 6).map(p => {
+    const c = getComp(p.compId), proj = getProj(p.projectId);
+    return `<tr>
+      <td class="td-mono">${p.date}</td>
+      <td>${proj?.name || '—'}</td>
+      <td class="bold">${c?.name || '—'}</td>
+      <td><span class="chip chip-purple">${p.stage}</span></td>
+      <td class="td-mono">${p.inputQty}</td>
+      <td class="td-mono td-green">${p.goodQty}</td>
+      <td class="td-mono td-accent">${fmt(p.wtOut)}</td>
+      <td class="td-mono td-orange">${fmt(p.rmConsumed)}</td>
+    </tr>`;
+  }).join('');
+
+  document.getElementById('lastUpdated').textContent = `Last updated: ${new Date().toLocaleString('en-IN')}`;
+}
+
+// ════════════════════════════════════════════════
+// COMPONENTS
+// ════════════════════════════════════════════════
+let compFilter = 'all';
+
+function filterComponents(thick, el) {
+  compFilter = thick;
+  document.querySelectorAll('.tabs .tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  renderComponents();
+}
+
+function renderComponents() {
+  const list = compFilter === 'all' ? DB.components : DB.components.filter(c => c.thick === compFilter);
+  document.getElementById('compTableBody').innerHTML = list.map(c => {
+    const rm = getRM(c.rmId);
+    const thickChip = c.thick === '0.8' ? 'chip-yellow' : c.thick === '0.9' ? 'chip-green' : 'chip-purple';
+    return `<tr>
+      <td class="bold">${c.name}</td>
+      <td><span class="chip ${thickChip}">${c.thick} mm</span></td>
+      <td class="td-mono">${c.unit}</td>
+      <td><span class="chip ${c.varSize === 'Yes' ? 'chip-orange' : 'chip-green'}">${c.varSize}</span></td>
+      <td class="td-mono td-accent">${fmt(c.wtPerUnit, 3)} kg</td>
+      <td class="td-mono">${rm ? `${rm.thick}mm / ${rm.slit}mm` : '—'}</td>
+      <td>
+        <button class="btn btn-ghost btn-sm" onclick="editComponent('${c.id}')">Edit</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteComponent('${c.id}')">Del</button>
+      </td>
+    </tr>`;
+  }).join('') || `<tr><td colspan="7" class="no-data">No components found</td></tr>`;
+}
+
+function updateRMOptions() {
+  const thick = document.getElementById('cThick').value;
+  const sel = document.getElementById('cRM');
+  sel.innerHTML = DB.rawMaterials.filter(r => r.thick === thick)
+    .map(r => `<option value="${r.id}">${r.thick}mm – ${r.slit}mm slit (${r.usedFor})</option>`).join('');
+}
+
+function toggleWtFields() {
+  const method = document.getElementById('cWtMethod').value;
+  document.getElementById('autoWtFields').style.display = method === 'auto' ? '' : 'none';
+  document.getElementById('manualWtFields').style.display = method !== 'auto' ? '' : 'none';
+}
+
+function saveComponent() {
+  const name = document.getElementById('cName').value.trim();
+  if (!name) { toast('Component name required', 'warn'); return; }
+  const method = document.getElementById('cWtMethod').value;
+  let wt = 0;
+  if (method === 'auto') {
+    const thick = document.getElementById('cThick').value;
+    const w = parseFloat(document.getElementById('cWidth').value) || 0;
+    const l = parseFloat(document.getElementById('cLength').value) || 0;
+    wt = calcAutoWeight(thick, w, l);
+  } else {
+    wt = parseFloat(document.getElementById('cWtManual').value) || 0;
+  }
+  DB.components.push({
+    id: uid(), name,
+    thick: document.getElementById('cThick').value,
+    unit: document.getElementById('cUnit').value,
+    varSize: document.getElementById('cVarSize').value,
+    rmId: document.getElementById('cRM').value,
+    wtMethod: method, wtPerUnit: wt
+  });
+  closeModal('compModal');
+  renderComponents();
+  toast(`Component "${name}" added`);
+  document.getElementById('cName').value = '';
+}
+
+function editComponent(id) {
+  const c = getComp(id);
+  if (!c) return;
+  document.getElementById('compModalTitle').textContent = 'Edit Component';
+  document.getElementById('cName').value = c.name;
+  document.getElementById('cThick').value = c.thick;
+  document.getElementById('cUnit').value = c.unit;
+  document.getElementById('cVarSize').value = c.varSize;
+  document.getElementById('cWtMethod').value = c.wtMethod;
+  document.getElementById('cWtManual').value = c.wtPerUnit;
+  updateRMOptions();
+  document.getElementById('cRM').value = c.rmId;
+  toggleWtFields();
+  openModal('compModal');
+}
+
+function deleteComponent(id) {
+  if (!confirm('Delete this component?')) return;
+  DB.components = DB.components.filter(c => c.id !== id);
+  renderComponents();
+  toast('Component deleted', 'warn');
+}
+
+// ════════════════════════════════════════════════
+// RAW MATERIALS
+// ════════════════════════════════════════════════
+function renderRawMaterials() {
+  // KPIs
+  const totalStock = DB.rawMaterials.reduce((s, r) => s + rmBalance(r), 0);
+  const totalReceived = DB.rawMaterials.reduce((s, r) => s + (r.received || 0), 0);
+  const totalConsumed = DB.rawMaterials.reduce((s, r) => s + (r.consumed || 0), 0);
+  document.getElementById('rmKPIGrid').innerHTML = `
+    <div class="card card-sm kpi-green">
+      <div class="card-title">🏦 Total Balance</div>
+      <div class="kpi-value">${fmt(totalStock)}</div>
+      <div class="kpi-sub">kg available</div>
+    </div>
+    <div class="card card-sm kpi-accent">
+      <div class="card-title">📥 Total Received</div>
+      <div class="kpi-value">${fmt(totalReceived)}</div>
+      <div class="kpi-sub">kg received (all time)</div>
+    </div>
+    <div class="card card-sm kpi-orange">
+      <div class="card-title">🔥 Total Consumed</div>
+      <div class="kpi-value">${fmt(totalConsumed)}</div>
+      <div class="kpi-sub">kg used in production</div>
+    </div>`;
+
+  document.getElementById('rmTableBody').innerHTML = DB.rawMaterials.map(r => {
+    const bal = rmBalance(r);
+    const pct = (r.opening + r.received) > 0 ? (bal / (r.opening + r.received) * 100) : 0;
+    const statusChip = pct > 50 ? '<span class="chip chip-green">GOOD</span>' :
+                       pct > 20 ? '<span class="chip chip-yellow">LOW</span>' :
+                       '<span class="chip chip-red">CRITICAL</span>';
+    return `<tr>
+      <td class="td-mono bold">${r.thick}mm-${r.slit}</td>
+      <td class="td-mono">${r.thick} mm</td>
+      <td class="td-mono">${r.slit}</td>
+      <td style="font-size:11px;color:var(--text2)">${r.usedFor}</td>
+      <td class="td-mono">${fmt(r.opening)}</td>
+      <td class="td-mono td-green">${fmt(r.received)}</td>
+      <td class="td-mono td-orange">${fmt(r.consumed)}</td>
+      <td class="td-mono td-accent bold">${fmt(bal)}</td>
+      <td>${statusChip}</td>
+    </tr>`;
+  }).join('');
+}
+
+function saveRM() {
+  const thick = document.getElementById('rmThick').value;
+  const slit = parseFloat(document.getElementById('rmSlit').value);
+  if (!slit) { toast('Slit size required', 'warn'); return; }
+  DB.rawMaterials.push({
+    id: uid(), thick, slit,
+    usedFor: document.getElementById('rmUsedFor').value,
+    opening: parseFloat(document.getElementById('rmOpening').value) || 0,
+    received: 0,
+    consumed: 0
+  });
+  closeModal('rmModal');
+  renderRawMaterials();
+  toast('Raw material added');
+}
+
+function populateRcvModal() {
+  document.getElementById('rcvRM').innerHTML = DB.rawMaterials.map(r =>
+    `<option value="${r.id}">${r.thick}mm – ${r.slit}mm slit</option>`).join('');
+}
+
+function receiveRM() {
+  const rmId = document.getElementById('rcvRM').value;
+  const qty = parseFloat(document.getElementById('rcvQty').value);
+  if (!qty || qty <= 0) { toast('Enter valid quantity', 'warn'); return; }
+  const rm = getRM(rmId);
+  if (rm) rm.received = (rm.received || 0) + qty;
+  closeModal('rmReceiveModal');
+  renderRawMaterials();
+  toast(`${fmt(qty)} kg received for ${rm?.thick}mm/${rm?.slit}mm slit`);
+}
+
+// ════════════════════════════════════════════════
+// PROJECTS
+// ════════════════════════════════════════════════
+function renderProjects() {
+  document.getElementById('projectCards').innerHTML = DB.projects.map(p => {
+    const prods = DB.production.filter(pr => pr.projectId === p.id);
+    const rmUsed = prods.reduce((s, pr) => s + (pr.rmConsumed || 0), 0);
+    const wtOut = prods.reduce((s, pr) => s + (pr.wtOut || 0), 0);
+    const statusChip = p.status === 'Active' ? 'chip-green' : p.status === 'On Hold' ? 'chip-yellow' : 'chip-purple';
+    return `<div class="card">
+      <div class="flex-between mb-16">
+        <div style="font-size:14px;font-weight:800">${p.name}</div>
+        <span class="chip ${statusChip}">${p.status}</span>
+      </div>
+      <div style="font-size:11px;color:var(--text2);font-family:var(--mono)">${p.client}</div>
+      <div style="font-size:10px;color:var(--text3);margin-top:4px">${p.start}</div>
+      <hr class="divider">
+      <div class="stat-row">
+        <div class="stat-item"><div class="stat-label">Productions</div><div class="stat-val">${prods.length}</div></div>
+        <div class="stat-item"><div class="stat-label">RM Used</div><div class="stat-val">${fmt(rmUsed)} kg</div></div>
+        <div class="stat-item"><div class="stat-label">Output</div><div class="stat-val">${fmt(wtOut)} kg</div></div>
+      </div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('projectTableBody').innerHTML = DB.projects.map(p => {
+    const prods = DB.production.filter(pr => pr.projectId === p.id);
+    const rmUsed = prods.reduce((s, pr) => s + (pr.rmConsumed || 0), 0);
+    const wtOut = prods.reduce((s, pr) => s + (pr.wtOut || 0), 0);
+    const eff = rmUsed > 0 ? ((wtOut / rmUsed) * 100) : 0;
+    const statusChip = p.status === 'Active' ? 'chip-green' : p.status === 'On Hold' ? 'chip-yellow' : 'chip-purple';
+    return `<tr>
+      <td class="bold">${p.name}</td>
+      <td><span class="chip ${statusChip}">${p.status}</span></td>
+      <td class="td-mono">${prods.length}</td>
+      <td class="td-mono td-accent">${fmt(wtOut)}</td>
+      <td class="td-mono td-orange">${fmt(rmUsed)}</td>
+      <td class="td-mono">${fmt(eff, 1)}%</td>
+    </tr>`;
+  }).join('');
+}
+
+function saveProject() {
+  const name = document.getElementById('projName').value.trim();
+  if (!name) { toast('Project name required', 'warn'); return; }
+  DB.projects.push({
+    id: uid(), name,
+    client: document.getElementById('projClient').value,
+    start: document.getElementById('projStart').value || today(),
+    status: document.getElementById('projStatus').value
+  });
+  closeModal('projectModal');
+  renderProjects();
+  toast(`Project "${name}" created`);
+  populateProjectSelects();
+}
+
+function populateProjectSelects() {
+  const opts = DB.projects.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+  ['pProject', 'dProject', 'filterProject'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) {
+      const hasAll = el.querySelector('option[value=""]');
+      el.innerHTML = (hasAll ? '<option value="">All Projects</option>' : '') + opts;
+    }
+  });
+}
+
+// ════════════════════════════════════════════════
+// PRODUCTION
+// ════════════════════════════════════════════════
+function renderProduction() {
+  // Stage pipeline
+  const stages = ['Cutting', 'Punching', 'Galvanizing', 'Assembly', 'Dispatch'];
+  const stageCount = stages.map(s => DB.production.filter(p => p.stage === s).length);
+  const activeStage = stages[stageCount.map((c,i)=>({c,i})).sort((a,b)=>b.c-a.c)[0].i];
+  document.getElementById('stagePipeline').innerHTML = stages.map((s, i) => {
+    const done = stageCount.slice(0, i).some(c => c > 0);
+    const cls = s === activeStage ? 'active' : stageCount[i] > 0 ? 'done' : '';
+    return `<div class="stage-node ${cls}">
+      <div class="stage-circle">${stageCount[i] > 0 ? '✓' : (i + 1)}</div>
+      <div class="stage-name">${s}</div>
+      <div style="font-size:9px;font-family:var(--mono);color:var(--text3)">${stageCount[i]} entries</div>
+    </div>`;
+  }).join('');
+
+  renderProductionTable();
+}
+
+function renderProductionTable() {
+  const filterProj = document.getElementById('filterProject')?.value || '';
+  const filterStage = document.getElementById('filterStage')?.value || '';
+  let list = DB.production.slice().reverse();
+  if (filterProj) list = list.filter(p => p.projectId === filterProj);
+  if (filterStage) list = list.filter(p => p.stage === filterStage);
+
+  document.getElementById('prodTableBody').innerHTML = list.map(p => {
+    const c = getComp(p.compId), rm = c ? getRM(c.rmId) : null, proj = getProj(p.projectId);
+    const stageChips = { Cutting:'chip-yellow', Punching:'chip-orange', Galvanizing:'chip-purple', Assembly:'chip-green', Dispatch:'chip-red' };
+    return `<tr>
+      <td class="td-mono">${p.date}</td>
+      <td>${proj?.name || '—'}</td>
+      <td class="bold">${c?.name || '—'}</td>
+      <td class="td-mono" style="font-size:10px">${rm ? `${rm.thick}mm/${rm.slit}mm` : '—'}</td>
+      <td><span class="chip ${stageChips[p.stage]||'chip-purple'}">${p.stage}</span></td>
+      <td class="td-mono">${p.inputQty}</td>
+      <td class="td-mono">${p.inputQty}</td>
+      <td class="td-mono" style="color:var(--danger)">${p.rejection}</td>
+      <td class="td-mono td-green bold">${p.goodQty}</td>
+      <td class="td-mono td-accent">${fmt(p.wtOut)}</td>
+      <td class="td-mono td-orange">${fmt(p.rmConsumed)}</td>
+    </tr>`;
+  }).join('') || `<tr><td colspan="11" class="no-data">No production entries found</td></tr>`;
+}
+
+function populateProdModal() {
+  populateProjectSelects();
+  const compOpts = DB.components.map(c => `<option value="${c.id}">${c.name} (${c.thick}mm)</option>`).join('');
+  document.getElementById('pComp').innerHTML = compOpts;
+  onProdCompChange();
+}
+
+function onProdCompChange() {
+  const compId = document.getElementById('pComp').value;
+  const c = getComp(compId);
+  if (!c) return;
+  const rm = getRM(c.rmId);
+  document.getElementById('pRMDisplay').textContent = rm ? `${rm.thick}mm – ${rm.slit}mm slit` : '—';
+  document.getElementById('pRMStock').textContent = rm ? `${fmt(rmBalance(rm))} kg` : '—';
+  document.getElementById('pWtUnit').textContent = fmt(c.wtPerUnit, 3) + ' kg/' + (c.unit === 'Nos' ? 'pc' : 'm');
+  document.getElementById('pUnitDisplay').value = c.unit;
+  document.getElementById('varSizeGroup').style.display = c.varSize === 'Yes' ? '' : 'none';
+  calcProdAuto();
+}
+
+function calcProdAuto() {
+  const compId = document.getElementById('pComp').value;
+  const c = getComp(compId);
+  if (!c) return;
+  const input = parseFloat(document.getElementById('pInputQty').value) || 0;
+  const reject = parseFloat(document.getElementById('pReject').value) || 0;
+  const good = Math.max(0, input - reject);
+  document.getElementById('pGoodQty').value = good;
+
+  let wtPerUnit = c.wtPerUnit;
+  // If length-based with variable size
+  if (c.unit === 'Length (m)' && c.varSize === 'Yes') {
+    const pieceLen = parseFloat(document.getElementById('pPieceLen').value) || 1;
+    wtPerUnit = c.wtPerUnit * pieceLen;
+  }
+
+  const wtOut = good * wtPerUnit;
+  const rmConsumed = input * wtPerUnit * 1.02; // 2% waste factor
+  const eff = input > 0 ? ((good / input) * 100) : 0;
+
+  document.getElementById('pWtOut').textContent = fmt(wtOut) + ' kg';
+  document.getElementById('pRMConsumed').textContent = fmt(rmConsumed) + ' kg';
+  document.getElementById('pEff').textContent = fmt(eff, 1) + '%';
+}
+
+function saveProduction() {
+  const compId = document.getElementById('pComp').value;
+  const c = getComp(compId);
+  const projId = document.getElementById('pProject').value;
+  const input = parseFloat(document.getElementById('pInputQty').value) || 0;
+  if (!input || !projId) { toast('Fill required fields', 'warn'); return; }
+
+  const reject = parseFloat(document.getElementById('pReject').value) || 0;
+  const good = Math.max(0, input - reject);
+
+  let wtPerUnit = c.wtPerUnit;
+  if (c.unit === 'Length (m)' && c.varSize === 'Yes') {
+    const pieceLen = parseFloat(document.getElementById('pPieceLen').value) || 1;
+    wtPerUnit = c.wtPerUnit * pieceLen;
+  }
+  const wtOut = good * wtPerUnit;
+  const rmConsumed = input * wtPerUnit * 1.02;
+
+  // Check RM availability
+  const rm = getRM(c.rmId);
+  if (rm && rmBalance(rm) < rmConsumed) {
+    toast(`Insufficient RM stock! Need ${fmt(rmConsumed)} kg, have ${fmt(rmBalance(rm))} kg`, 'warn');
+    return;
+  }
+
+  // Save production
+  DB.production.push({
+    id: uid(),
+    date: document.getElementById('pDate').value || today(),
+    projectId: projId,
+    compId, stage: document.getElementById('pStage').value,
+    inputQty: input,
+    pieceLen: c.varSize === 'Yes' ? parseFloat(document.getElementById('pPieceLen').value) : null,
+    rejection: reject, goodQty: good,
+    wtOut, rmConsumed
+  });
+
+  // Deduct RM
+  if (rm) rm.consumed = (rm.consumed || 0) + rmConsumed;
+
+  closeModal('prodModal');
+  renderProduction();
+  toast(`Production saved — ${fmt(wtOut)} kg out, ${fmt(rmConsumed)} kg RM consumed`);
+
+  // Reset fields
+  document.getElementById('pInputQty').value = '';
+  document.getElementById('pReject').value = 0;
+}
+
+// ════════════════════════════════════════════════
+// DISPATCH
+// ════════════════════════════════════════════════
+function renderDispatch() {
+  document.getElementById('dispatchTableBody').innerHTML = DB.dispatches.slice().reverse().map(d => {
+    const c = getComp(d.compId), proj = getProj(d.projectId);
+    const statusChip = d.status === 'Dispatched' ? 'chip-green' : 'chip-orange';
+    return `<tr>
+      <td class="td-mono">${d.date}</td>
+      <td>${proj?.name || '—'}</td>
+      <td class="bold">${c?.name || '—'}</td>
+      <td class="td-mono td-accent">${d.qty}</td>
+      <td class="td-mono">${fmt(d.weight)}</td>
+      <td style="font-size:11px;color:var(--text2)">${d.dest}</td>
+      <td><span class="chip ${statusChip}">${d.status}</span></td>
+    </tr>`;
+  }).join('') || `<tr><td colspan="7" class="no-data">No dispatches yet</td></tr>`;
+}
+
+function populateDispatchModal() {
+  populateProjectSelects();
+  document.getElementById('dComp').innerHTML = DB.components.map(c =>
+    `<option value="${c.id}">${c.name}</option>`).join('');
+  onDispatchCompChange();
+}
+
+function onDispatchCompChange() {
+  const compId = document.getElementById('dComp').value;
+  const bal = compBalance(compId);
+  document.getElementById('dStock').value = `${bal.balNos} Nos available`;
+  calcDispatch();
+}
+
+function calcDispatch() {
+  const compId = document.getElementById('dComp').value;
+  const c = getComp(compId);
+  const qty = parseFloat(document.getElementById('dQty').value) || 0;
+  const wt = qty * (c?.wtPerUnit || 0);
+  document.getElementById('dWt').value = fmt(wt) + ' kg';
+}
+
+function saveDispatch() {
+  const compId = document.getElementById('dComp').value;
+  const projId = document.getElementById('dProject').value;
+  const qty = parseFloat(document.getElementById('dQty').value) || 0;
+  if (!qty || !projId) { toast('Fill required fields', 'warn'); return; }
+
+  const bal = compBalance(compId);
+  if (qty > bal.balNos) { toast(`Only ${bal.balNos} Nos available in stock`, 'warn'); return; }
+
+  const c = getComp(compId);
+  const wt = qty * (c?.wtPerUnit || 0);
+
+  DB.dispatches.push({
+    id: uid(),
+    date: document.getElementById('dDate').value || today(),
+    projectId: projId, compId, qty, weight: wt,
+    dest: document.getElementById('dDest').value,
+    status: 'Dispatched'
+  });
+
+  closeModal('dispatchModal');
+  renderDispatch();
+  toast(`Dispatched ${qty} Nos (${fmt(wt)} kg)`);
+}
+
+// ════════════════════════════════════════════════
+// INVENTORY
+// ════════════════════════════════════════════════
+function switchInvTab(tab, el) {
+  document.querySelectorAll('.tabs .tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('invCompPanel').style.display = tab === 'comp' ? '' : 'none';
+  document.getElementById('invRmPanel').style.display = tab === 'rm' ? '' : 'none';
+  if (tab === 'rm') renderInvRM();
+}
+
+function renderInventory() {
+  // Component inventory
+  document.getElementById('invCompBody').innerHTML = DB.components.map(c => {
+    const bal = compBalance(c.id);
+    const wtBal = compWeightBalance(c.id);
+    const status = bal.balNos > 20 ? '<span class="chip chip-green">IN STOCK</span>' :
+                   bal.balNos > 0 ? '<span class="chip chip-yellow">LOW</span>' :
+                   '<span class="chip chip-red">OUT</span>';
+    return `<tr>
+      <td class="bold">${c.name}</td>
+      <td class="td-mono">${c.thick} mm</td>
+      <td class="td-mono td-green">${bal.prodNos}</td>
+      <td class="td-mono td-orange">${bal.dispNos}</td>
+      <td class="td-mono td-accent bold">${bal.balNos}</td>
+      <td class="td-mono">${fmt(wtBal)}</td>
+      <td>${status}</td>
+    </tr>`;
+  }).join('');
+}
+
+function renderInvRM() {
+  document.getElementById('invRmBody').innerHTML = DB.rawMaterials.map(r => {
+    const bal = rmBalance(r);
+    const pct = (r.opening + r.received) > 0 ? (bal / (r.opening + r.received) * 100) : 0;
+    const status = pct > 50 ? '<span class="chip chip-green">GOOD</span>' :
+                   pct > 20 ? '<span class="chip chip-yellow">LOW</span>' :
+                   '<span class="chip chip-red">CRITICAL</span>';
+    return `<tr>
+      <td class="bold">${r.thick}mm – ${r.slit}mm</td>
+      <td class="td-mono">${r.slit}</td>
+      <td class="td-mono">${r.thick}</td>
+      <td class="td-mono">${fmt(r.opening)}</td>
+      <td class="td-mono td-green">${fmt(r.received)}</td>
+      <td class="td-mono td-orange">${fmt(r.consumed)}</td>
+      <td class="td-mono td-accent bold">${fmt(bal)}</td>
+      <td>${status}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ════════════════════════════════════════════════
+// REPORTS
+// ════════════════════════════════════════════════
+function renderReports() {
+  // Component-wise production
+  const compProd = DB.components.map(c => {
+    const kg = DB.production.filter(p => p.compId === c.id).reduce((s, p) => s + p.wtOut, 0);
+    return { name: c.name, kg };
+  }).filter(x => x.kg > 0).sort((a, b) => b.kg - a.kg);
+  const maxKg = Math.max(...compProd.map(x => x.kg), 1);
+  document.getElementById('reportCompChart').innerHTML = compProd.map(x => `
+    <div class="stat-item">
+      <div class="stat-label" style="font-size:11px">${x.name}</div>
+      <div class="stat-bar-wrap" style="width:120px"><div class="progress-bar"><div class="progress-fill" style="width:${(x.kg/maxKg*100)}%;background:var(--accent)"></div></div></div>
+      <div class="stat-val">${fmt(x.kg)} kg</div>
+    </div>`).join('') || '<div class="no-data">No data</div>';
+
+  // Stage efficiency
+  const stages = ['Cutting', 'Punching', 'Galvanizing', 'Assembly', 'Dispatch'];
+  document.getElementById('reportStageEff').innerHTML = stages.map(s => {
+    const prods = DB.production.filter(p => p.stage === s);
+    const inp = prods.reduce((a, p) => a + p.inputQty, 0);
+    const good = prods.reduce((a, p) => a + p.goodQty, 0);
+    const eff = inp > 0 ? (good / inp * 100) : 0;
+    const color = eff > 95 ? 'var(--success)' : eff > 85 ? 'var(--warn)' : 'var(--danger)';
+    return `<div class="stat-item">
+      <div class="stat-label">${s}</div>
+      <div class="stat-bar-wrap" style="width:100px"><div class="progress-bar"><div class="progress-fill" style="width:${eff}%;background:${color}"></div></div></div>
+      <div class="stat-val" style="color:${color}">${fmt(eff, 1)}%</div>
+    </div>`;
+  }).join('');
+
+  // RM consumption chart
+  const maxRM = Math.max(...DB.rawMaterials.map(r => r.consumed), 1);
+  const colors = ['#f7c31c', '#ff6b35', '#00d4aa', '#7c6cfc', '#ff4757', '#2ed573'];
+  document.getElementById('reportRMConsumption').innerHTML = DB.rawMaterials.map((r, i) => `
+    <div class="bar-wrap">
+      <div class="bar-val">${fmt(r.consumed, 0)}</div>
+      <div class="bar" style="height:${Math.max(8, (r.consumed/maxRM)*110)}px;background:${colors[i%colors.length]}"></div>
+      <div class="bar-lbl">${r.thick}mm<br>${r.slit}mm</div>
+    </div>`).join('');
+}
+
+// ════════════════════════════════════════════════
+// EXPORT
+// ════════════════════════════════════════════════
+function exportCSV() {
+  const rows = [['Date','Project','Component','Stage','Input','Good','Rejection','Weight Out (kg)','RM Consumed (kg)']];
+  DB.production.forEach(p => {
+    const c = getComp(p.compId), proj = getProj(p.projectId);
+    rows.push([p.date, proj?.name, c?.name, p.stage, p.inputQty, p.goodQty, p.rejection, p.wtOut.toFixed(2), p.rmConsumed.toFixed(2)]);
+  });
+  const csv = rows.map(r => r.join(',')).join('\n');
+  const a = document.createElement('a');
+  a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
+  a.download = `solar_erp_production_${today()}.csv`;
+  a.click();
+  toast('CSV exported');
+}
+
+function exportData() {
+  exportCSV();
+}
+
+function refreshDashboard() {
+  renderDashboard();
+  toast('Dashboard refreshed');
+}
+
+// ════════════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════════════
+function init() {
+  // Set today's date defaults
+  document.getElementById('projStart').value = today();
+
+  // Populate selects
+  populateProjectSelects();
+
+  // Render initial page
+  renderDashboard();
+
+  // Auto-calc weight preview in comp modal
+  ['cThick', 'cWidth', 'cLength'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('input', () => {
+      const thick = document.getElementById('cThick').value;
+      const w = parseFloat(document.getElementById('cWidth').value) || 0;
+      const l = parseFloat(document.getElementById('cLength').value) || 0;
+      const wt = calcAutoWeight(thick, w, l);
+      document.getElementById('cWtPreview').textContent = w && l ? fmt(wt, 4) + ' kg/unit' : '—';
+    });
+  });
+
+  // Close modals on overlay click
+  document.querySelectorAll('.modal-overlay').forEach(overlay => {
+    overlay.addEventListener('click', e => {
+      if (e.target === overlay) overlay.classList.remove('open');
+    });
+  });
+
+  // Sidebar overlay for mobile
+  document.addEventListener('click', e => {
+    if (window.innerWidth < 768) {
+      const sidebar = document.getElementById('sidebar');
+      if (!sidebar.contains(e.target) && !e.target.classList.contains('menu-btn')) {
+        sidebar.classList.remove('open');
+      }
+    }
+  });
+}
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
